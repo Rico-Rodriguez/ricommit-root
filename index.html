@@ -1,28 +1,716 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ricommit</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ricommit — Three projects. Three doors.</title>
+<meta name="description" content="Ricommit is the projects hub for builder Rico Rodriguez: IntroHater, Plugpass, and Helperpass.">
+<script>
+  // Gate every "before" animation state behind this class. No JS (or a
+  // reduced-motion preference) means the page renders in its settled,
+  // fully readable state — complete without choreography.
+  if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    document.documentElement.classList.add('motion');
+  }
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  :root { --paper:#faf8f0; --ink:#191813; --red:#e63b1c; }
-  * { margin:0; padding:0; box-sizing:border-box; }
-  body { background:var(--paper); color:var(--ink); font-family: Georgia, 'Times New Roman', serif;
-         min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; }
-  main { max-width:560px; text-align:left; }
-  .mark { font-size:15px; letter-spacing:.35em; text-transform:uppercase; color:var(--red); font-family: ui-monospace, Menlo, monospace; }
-  h1 { font-size:56px; font-weight:600; margin:14px 0 10px; }
-  p { font-size:20px; line-height:1.5; }
-  a { color:var(--ink); text-decoration-color:var(--red); text-decoration-thickness:2px; text-underline-offset:4px; }
-  .small { margin-top:28px; font-size:15px; opacity:.65; font-family: ui-monospace, Menlo, monospace; }
+  :root {
+    --paper: #faf8f0;
+    --cream: #fffdf5;
+    --soft: #f1eee3;
+    --ink: #191813;
+    --muted: #595852;
+    --rule: #d5d2c7;
+    --rule-dark: #b7b3a4;
+    --accent: #fc4827;
+    --accent-deep: #b62b10;
+
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+    --ease: cubic-bezier(.21, .78, .21, 1);
+    --bounce: cubic-bezier(.18, 1.35, .48, 1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  ::selection { background: rgba(252, 72, 39, .22); }
+
+  a:focus-visible, button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* One container, one grid. Every section edge in the page sits on
+     these same two vertical lines. */
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  @media (max-width: 760px) {
+    .wrap { padding: 0 20px; }
+  }
+
+  /* Header — a single 56px row */
+  .bar { border-bottom: 1px solid var(--rule); }
+
+  .bar-in {
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-family: var(--font-display);
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  .wordmark .mark {
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    background: var(--accent);
+    display: inline-block;
+  }
+
+  .gh {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--muted);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: color .2s var(--ease);
+  }
+
+  .gh:hover { color: var(--ink); }
+
+  .gh .arr { transition: transform .25s var(--bounce); }
+  .gh:hover .arr { transform: translate(1px, -1px); }
+
+  /* Hero — compact: a headline and one short line */
+  .hero { padding: 38px 0 26px; }
+
+  .hero h1 {
+    margin: 0;
+    font-size: clamp(30px, 4.2vw, 40px);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+  }
+
+  .hero p {
+    margin: 10px 0 0;
+    font-size: 15px;
+    color: var(--muted);
+  }
+
+  /* Doors — one grid, one gap, shared edges */
+  .doors {
+    display: grid;
+    gap: 14px;
+    padding-bottom: 40px;
+  }
+
+  .card {
+    background: var(--cream);
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    padding: 24px;
+    transition: border-color .25s var(--ease), box-shadow .25s var(--ease), transform .25s var(--ease);
+  }
+
+  .card:hover {
+    border-color: var(--rule-dark);
+    box-shadow: 0 10px 30px rgba(25, 24, 19, .06);
+    transform: translateY(-2px);
+  }
+
+  .card h2 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .card .line {
+    margin: 6px 0 0;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .link .arr { transition: transform .25s var(--bounce); }
+  .link:hover .arr { transform: translateX(3px); }
+  .link:hover { color: var(--accent-deep); }
+
+  /* Lead door — IntroHater: text and widget on one aligned grid row */
+  .lead {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 36px;
+    align-items: center;
+  }
+
+  .lead h2 { font-size: 26px; }
+
+  .lead .link { margin-top: 20px; }
+
+  /* Live IntroHater counts — filled only by a successful live fetch */
+  .stat {
+    margin: 12px 0 0;
+    min-height: 1.25em;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .stat strong { color: var(--ink); font-weight: 500; }
+
+  /* Wing doors — identical structure, so titles, lines, artifacts
+     and links land on the same rows in both cards */
+  .wings {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .wing { display: flex; flex-direction: column; }
+
+  .wing .artifact {
+    margin-top: 18px;
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+  }
+
+  .wing .link {
+    margin-top: auto;
+    padding-top: 20px;
+  }
+
+  @media (max-width: 760px) {
+    .lead { grid-template-columns: 1fr; gap: 22px; }
+    .wings { grid-template-columns: 1fr; }
+    .card { padding: 20px; }
+    .hero { padding: 30px 0 22px; }
+  }
+
+  /* Plugpass command chip — a small dark terminal element */
+  .cmd {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 100%;
+    background: var(--ink);
+    color: #f5f2e9;
+    border-radius: 8px;
+    padding: 7px 7px 7px 12px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+  }
+
+  .cmd .prompt { color: #ff7a5c; user-select: none; }
+
+  .copy-btn {
+    appearance: none;
+    background: rgba(255, 255, 255, .08);
+    border: 1px solid rgba(255, 255, 255, .16);
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: inherit;
+    cursor: pointer;
+    transition: background .2s var(--ease), transform .15s var(--ease);
+  }
+
+  .copy-btn:hover { background: rgba(255, 255, 255, .16); }
+  .copy-btn:active { transform: scale(.95); }
+
+  /* Helperpass — run record row with a small approval stamp */
+  .record {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 8px 10px 8px 12px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .stamp {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--accent-deep);
+    border: 1.5px solid var(--accent);
+    border-radius: 4px;
+    padding: 2px 7px;
+    transform: rotate(-2deg);
+    transition: opacity .3s var(--ease) .15s, transform .4s var(--bounce) .15s;
+  }
+
+  .motion .record:not(.is-stamped) .stamp {
+    opacity: 0;
+    transform: scale(1.3) rotate(-6deg);
+  }
+
+  /* IntroHater player timeline — the centerpiece artifact.
+     Base state = settled (show resumed). The .motion gate scopes the
+     "before" states; JS adds .is-skipped when the card scrolls in. */
+  .widget {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    padding: 14px;
+  }
+
+  .widget-top {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 10px;
+  }
+
+  .replay-btn {
+    appearance: none;
+    background: transparent;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color .2s var(--ease), border-color .2s var(--ease);
+  }
+
+  .replay-btn:hover { color: var(--ink); border-color: var(--ink); }
+
+  .ih-stage { display: flex; flex-direction: column; gap: 10px; }
+
+  .ih-screen {
+    height: 100px;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: var(--cream);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ih-state {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    transition: opacity .45s var(--ease), transform .45s var(--ease);
+  }
+
+  .ih-state--intro {
+    background: var(--soft);
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+
+  .ih-state--show {
+    background: var(--cream);
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .motion .ih-stage:not(.is-skipped) .ih-state--intro {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .motion .ih-stage:not(.is-skipped) .ih-state--show {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+
+  .ih-label { font-family: var(--font-mono); font-size: 12.5px; font-weight: 500; }
+
+  .ih-pill {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--rule);
+    background: var(--cream);
+    white-space: nowrap;
+  }
+
+  .ih-pill--accent {
+    border-color: var(--accent);
+    color: var(--accent-deep);
+    background: rgba(252, 72, 39, .08);
+  }
+
+  .ih-track {
+    height: 14px;
+    background: var(--soft);
+    border: 1px solid var(--rule);
+    border-radius: 99px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ih-intro-zone {
+    position: absolute;
+    left: 12%;
+    width: 26%;
+    top: 0;
+    bottom: 0;
+    background: repeating-linear-gradient(45deg, rgba(252, 72, 39, .30) 0 6px, rgba(252, 72, 39, .13) 6px 12px);
+    border-left: 1px solid var(--accent);
+    border-right: 1px solid var(--accent);
+  }
+
+  .ih-progress {
+    position: absolute;
+    inset: 0;
+    transform: translateX(47%);
+    transition: transform .65s var(--bounce);
+    pointer-events: none;
+  }
+
+  .motion .ih-stage:not(.is-skipped) .ih-progress { transform: translateX(6%); }
+
+  .ih-playhead {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--cream);
+    transform: translateX(-50%);
+  }
+
+  .ih-labels {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .ih-labels .ih-skipped-label { color: var(--accent-deep); font-weight: 500; }
+
+  /* Footer — one quiet row */
+  .foot { border-top: 1px solid var(--rule); }
+
+  .foot-in {
+    padding: 18px 24px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  @media (max-width: 760px) {
+    .foot-in { padding: 18px 20px 20px; }
+  }
+
+  .foot-name { font-size: 13px; font-weight: 500; }
+
+  .foot-links { display: flex; flex-wrap: wrap; gap: 18px; font-family: var(--font-mono); font-size: 12px; }
+
+  .foot-links a {
+    color: var(--muted);
+    text-decoration: none;
+    transition: color .2s var(--ease);
+  }
+
+  .foot-links a:hover { color: var(--ink); }
+
+  /* Entrance reveals — fast, subtle, once. Hidden states exist only
+     under the .motion gate, so the page is complete with scripts off. */
+  [data-reveal] {
+    transition: opacity .5s var(--ease), transform .5s var(--ease);
+  }
+
+  .motion [data-reveal]:not(.is-visible) {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+
+    *, *::before, *::after {
+      transition-duration: .01ms !important;
+      animation-duration: .01ms !important;
+      transition-delay: 0ms !important;
+    }
+  }
 </style>
 </head>
 <body>
-<main>
-  <div class="mark">Ricommit</div>
-  <h1>Something new is being built here.</h1>
-  <p>The original Ricommit tool — multi-helper runs with approvals, caps, and a written record — has moved to <a href="https://tool.ricommit.com">tool.ricommit.com</a>.</p>
-  <p class="small">ricommit.com — parked, on purpose.</p>
-</main>
+
+  <header class="bar">
+    <div class="wrap bar-in">
+      <span class="wordmark"><span class="mark" aria-hidden="true"></span>Ricommit</span>
+      <a class="gh" href="https://github.com/Rico-Rodriguez">GitHub <span class="arr" aria-hidden="true">&#8599;</span></a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" data-reveal>
+      <h1>Three projects. Three doors.</h1>
+      <p>Software by Rico Rodriguez.</p>
+    </section>
+
+    <section class="doors" aria-label="Projects">
+
+      <article class="card lead" id="room-introhater" data-reveal>
+        <div class="lead-text">
+          <h2>IntroHater</h2>
+          <p class="line">Automatically skips intros, recaps, and credits.</p>
+          <p class="stat" id="ih-live-stat" aria-live="polite"></p>
+          <a class="link" href="https://introhater.com">Open IntroHater <span class="arr" aria-hidden="true">&rarr;</span></a>
+        </div>
+
+        <div class="widget" aria-label="Intro skip diagram">
+          <div class="widget-top">
+            <button type="button" class="replay-btn" id="replay-ih">Replay</button>
+          </div>
+          <div class="ih-stage" id="ih-stage">
+            <div class="ih-screen">
+              <div class="ih-state ih-state--intro">
+                <span class="ih-label">Opening titles</span>
+                <span class="ih-pill">Intro detected</span>
+              </div>
+              <div class="ih-state ih-state--show">
+                <span class="ih-label">Episode resumed</span>
+                <span class="ih-pill ih-pill--accent">Intro skipped</span>
+              </div>
+            </div>
+            <div class="ih-track" aria-hidden="true">
+              <div class="ih-intro-zone"></div>
+              <div class="ih-progress">
+                <div class="ih-playhead"></div>
+              </div>
+            </div>
+            <div class="ih-labels" aria-hidden="true">
+              <span>Intro</span>
+              <span class="ih-skipped-label">skipped &rarr;</span>
+              <span>The show</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <div class="wings">
+        <article class="card wing" id="room-plugpass" data-reveal>
+          <h2>Plugpass</h2>
+          <p class="line">Checks an MCP server, layer by layer.</p>
+          <div class="artifact">
+            <div class="cmd">
+              <span class="prompt" aria-hidden="true">$</span>
+              <code id="plugpass-cmd">npx plugpass check</code>
+              <button type="button" class="copy-btn" id="copy-cmd" aria-label="Copy npx plugpass check">Copy</button>
+            </div>
+          </div>
+          <a class="link" href="https://plugpass.ricommit.com">Open Plugpass <span class="arr" aria-hidden="true">&rarr;</span></a>
+        </article>
+
+        <!-- Project 03 — Helperpass -->
+        <article class="card wing" id="room-tool" data-reveal style="transition-delay: 60ms;">
+          <h2>Helperpass</h2>
+          <p class="line">Your agent runs your helpers — capped, approved, recorded.</p>
+          <div class="artifact">
+            <div class="record" id="rc-record">
+              <span>Helperpass run record</span>
+              <span class="stamp">Approved</span>
+            </div>
+          </div>
+          <a class="link" href="https://helperpass.ricommit.com">Open Helperpass <span class="arr" aria-hidden="true">&rarr;</span></a>
+        </article>
+      </div>
+
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <span class="foot-name">Rico Rodriguez</span>
+      <nav class="foot-links" aria-label="Projects">
+        <a href="https://introhater.com">IntroHater</a>
+        <a href="https://plugpass.ricommit.com">Plugpass</a>
+        <a href="https://helperpass.ricommit.com">Helperpass</a>
+        <a href="https://github.com/Rico-Rodriguez">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+
+<script>
+(function () {
+  var motionOK = document.documentElement.classList.contains('motion');
+  var reduced = !motionOK;
+
+  // 1. Reveals — once, when an element actually arrives on screen.
+  var revealEls = document.querySelectorAll('[data-reveal]');
+  function showAll() {
+    revealEls.forEach(function (el) { el.classList.add('is-visible'); });
+  }
+  if (reduced || !('IntersectionObserver' in window)) {
+    showAll();
+  } else {
+    var revealIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          revealIO.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    revealEls.forEach(function (el) { revealIO.observe(el); });
+  }
+
+  // 2. Signature motions — fire once on view; the widget's Replay
+  //    button is the only way to run it again.
+  var ihStage = document.getElementById('ih-stage');
+  var rcRecord = document.getElementById('rc-record');
+
+  function runIH() {
+    if (!ihStage) return;
+    if (reduced) { ihStage.classList.add('is-skipped'); return; }
+    ihStage.classList.remove('is-skipped');
+    window.setTimeout(function () { ihStage.classList.add('is-skipped'); }, 650);
+  }
+
+  if (reduced || !('IntersectionObserver' in window)) {
+    if (ihStage) ihStage.classList.add('is-skipped');
+    if (rcRecord) rcRecord.classList.add('is-stamped');
+  } else {
+    var sigIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        if (entry.target.id === 'room-introhater') window.setTimeout(runIH, 300);
+        if (entry.target.id === 'room-tool') {
+          var rec = rcRecord;
+          window.setTimeout(function () { if (rec) rec.classList.add('is-stamped'); }, 250);
+        }
+        sigIO.unobserve(entry.target);
+      });
+    }, { threshold: 0.3 });
+    ['room-introhater', 'room-tool'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) sigIO.observe(el);
+    });
+  }
+
+  var btnIH = document.getElementById('replay-ih');
+  if (btnIH) btnIH.addEventListener('click', runIH);
+
+  // Helperpass: the stamp settles once when its card scrolls into view.
+
+  // 3. Copy the Plugpass command.
+  var copyBtn = document.getElementById('copy-cmd');
+  var cmdEl = document.getElementById('plugpass-cmd');
+  if (copyBtn && cmdEl) {
+    copyBtn.addEventListener('click', function () {
+      var text = cmdEl.textContent.trim();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          copyBtn.textContent = 'Copied';
+          window.setTimeout(function () { copyBtn.textContent = 'Copy'; }, 1600);
+        }).catch(function () {});
+      }
+    });
+  }
+
+  // 4. Live IntroHater counts — runtime-fetched, silent no-number fallback.
+  var statEl = document.getElementById('ih-live-stat');
+  if (statEl && window.fetch) {
+    var controller = 'AbortController' in window ? new AbortController() : null;
+    var timer = controller ? window.setTimeout(function () { controller.abort(); }, 3500) : null;
+    fetch('https://introhater.com/api/stats', controller ? { signal: controller.signal } : {})
+      .then(function (res) {
+        if (!res.ok) throw new Error('status');
+        return res.json();
+      })
+      .then(function (data) {
+        if (timer) window.clearTimeout(timer);
+        function num() {
+          for (var i = 0; i < arguments.length; i++) {
+            var v = data && data[arguments[i]];
+            if (typeof v === 'number' && v > 0) return v;
+          }
+          return null;
+        }
+        var segments = num('segments', 'segmentCount');
+        var episodes = num('episodes', 'episodeCount');
+        var shows = num('shows', 'showCount');
+        if (episodes && shows) {
+          var parts = [];
+          if (segments) parts.push('<strong>' + segments.toLocaleString() + '</strong> segments');
+          parts.push('<strong>' + episodes.toLocaleString() + '</strong> episodes');
+          parts.push('<strong>' + shows.toLocaleString() + '</strong> shows');
+          statEl.innerHTML = parts.join(' &middot; ');
+        }
+      })
+      .catch(function () {
+        if (timer) window.clearTimeout(timer);
+        // Fallback: no numbers at all — the line above stands on its own.
+      });
+  }
+})();
+</script>
 </body>
 </html>
