@@ -120,6 +120,31 @@
   .gh .arr { transition: transform .25s var(--bounce); }
   .gh:hover .arr { transform: translate(1px, -1px); }
 
+  /* Anchored underline grow for the nav links (Open UI pass,
+     Dec 21, 2026): the line is anchored to the link's left edge and
+     grows across on hover or keyboard focus, then retracts the same
+     way — the same indicator language the Helperpass page uses, so
+     the two sites read as one family. */
+  .gh, .foot-links a { position: relative; }
+
+  .gh::after, .foot-links a::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -3px;
+    height: 1.5px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .25s var(--ease);
+  }
+
+  .gh:hover::after, .gh:focus-visible::after,
+  .foot-links a:hover::after, .foot-links a:focus-visible::after {
+    transform: scaleX(1);
+  }
+
   /* Hero — compact: a headline and one short line */
   .hero { padding: 38px 0 26px; }
 
@@ -145,6 +170,7 @@
   }
 
   .card {
+    position: relative;
     background: var(--cream);
     border: 1px solid var(--rule);
     border-radius: 12px;
@@ -156,6 +182,51 @@
     border-color: var(--rule-dark);
     box-shadow: 0 10px 30px rgba(25, 24, 19, .06);
     transform: translateY(-2px);
+  }
+
+  /* Pointer sheen (Open UI pass, Dec 21, 2026 — adapted from the
+     Linear splash gyroscope recording: highlights shift with the
+     input, here the pointer instead of device tilt). A soft glow is
+     anchored to the card and tracks the cursor across its surface;
+     it settles by fading when the pointer leaves. Script sets
+     --mx/--my only for fine pointers with motion allowed. */
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(252, 72, 39, .08), transparent 65%);
+    opacity: 0;
+    transition: opacity .3s var(--ease);
+    pointer-events: none;
+  }
+
+  .card:hover::before { opacity: 1; }
+
+  /* The whole card is the door (Open UI pass, Dec 21, 2026): the
+     card's own link stretches over the surface, so the target is the
+     card, not the line of text. Artifacts with their own controls
+     (the player widget, the command chip) stay raised above it.
+     A press anywhere on the surface settles the card a touch, the
+     way a physical door plate gives under the hand. */
+  .card-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .card .widget, .card .cmd { position: relative; z-index: 1; }
+
+  .card:active { transform: translateY(0) scale(.995); }
+
+  @supports selector(:has(*)) {
+    .card:has(.card-link:focus-visible) {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .card-link:focus-visible { outline: none; }
   }
 
   .card h2 {
@@ -258,6 +329,9 @@
 
   .copy-btn {
     appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     background: rgba(255, 255, 255, .08);
     border: 1px solid rgba(255, 255, 255, .16);
     border-radius: 6px;
@@ -266,11 +340,37 @@
     font-size: 11px;
     color: inherit;
     cursor: pointer;
-    transition: background .2s var(--ease), transform .15s var(--ease);
+    transition: background .2s var(--ease), border-color .2s var(--ease), transform .15s var(--ease);
   }
 
   .copy-btn:hover { background: rgba(255, 255, 255, .16); }
   .copy-btn:active { transform: scale(.95); }
+
+  /* Copy commit feedback (Open UI pass, Dec 21, 2026 — the ChatGPT
+     export/share button pattern: a soft highlight, the icon morphs
+     to a check with a spring settle, then everything fades back).
+     The label swap alone read as a glitch; the morph makes the
+     commit legible at a glance. */
+  .copy-btn .ic-wrap {
+    position: relative;
+    width: 12px;
+    height: 12px;
+    flex: none;
+  }
+
+  .copy-btn .ic {
+    position: absolute;
+    inset: 0;
+    width: 12px;
+    height: 12px;
+    transition: opacity .18s var(--ease), transform .3s var(--bounce);
+  }
+
+  .copy-btn .ic-check { opacity: 0; transform: scale(.4) rotate(-16deg); }
+
+  .copy-btn.is-copied { background: rgba(127, 176, 105, .22); border-color: rgba(127, 176, 105, .55); }
+  .copy-btn.is-copied .ic-copy { opacity: 0; transform: scale(.4) rotate(16deg); }
+  .copy-btn.is-copied .ic-check { opacity: 1; transform: scale(1) rotate(0); }
 
   /* Helperpass — run record row with a small approval stamp */
   .record {
@@ -522,7 +622,7 @@
           <h2>IntroHater</h2>
           <p class="line">Automatically skips intros, recaps, and credits.</p>
           <p class="stat" id="ih-live-stat" aria-live="polite"></p>
-          <a class="link" href="https://introhater.com">Open IntroHater <span class="arr" aria-hidden="true">&rarr;</span></a>
+          <a class="link card-link" href="https://introhater.com">Open IntroHater <span class="arr" aria-hidden="true">&rarr;</span></a>
         </div>
 
         <div class="widget" aria-label="Intro skip diagram">
@@ -563,10 +663,10 @@
             <div class="cmd">
               <span class="prompt" aria-hidden="true">$</span>
               <code id="plugpass-cmd">npx plugpass check</code>
-              <button type="button" class="copy-btn" id="copy-cmd" aria-label="Copy npx plugpass check">Copy</button>
+              <button type="button" class="copy-btn" id="copy-cmd" aria-label="Copy npx plugpass check"><span class="ic-wrap" aria-hidden="true"><svg class="ic ic-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="ic ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6"/></svg></span><span class="copy-label" aria-live="polite">Copy</span></button>
             </div>
           </div>
-          <a class="link" href="https://plugpass.ricommit.com">Open Plugpass <span class="arr" aria-hidden="true">&rarr;</span></a>
+          <a class="link card-link" href="https://plugpass.ricommit.com">Open Plugpass <span class="arr" aria-hidden="true">&rarr;</span></a>
         </article>
 
         <!-- Project 03 — Helperpass -->
@@ -579,7 +679,7 @@
               <span class="stamp">Approved</span>
             </div>
           </div>
-          <a class="link" href="https://helperpass.ricommit.com">Open Helperpass <span class="arr" aria-hidden="true">&rarr;</span></a>
+          <a class="link card-link" href="https://helperpass.ricommit.com">Open Helperpass <span class="arr" aria-hidden="true">&rarr;</span></a>
         </article>
       </div>
 
@@ -660,18 +760,71 @@
 
   // Helperpass: the stamp settles once when its card scrolls into view.
 
-  // 3. Copy the Plugpass command.
+  // 3. Copy the Plugpass command — the commit shows as an icon morph
+  //    (copy squares settle into a check) plus the label swap, then
+  //    fades back. If the clipboard API refuses, fall back to a
+  //    selection copy; if that fails too, leave the command selected
+  //    so a manual copy is one keystroke away.
   var copyBtn = document.getElementById('copy-cmd');
   var cmdEl = document.getElementById('plugpass-cmd');
   if (copyBtn && cmdEl) {
+    var copyLabel = copyBtn.querySelector('.copy-label');
+    var copyTimer = null;
+    function copied() {
+      copyBtn.classList.add('is-copied');
+      if (copyLabel) copyLabel.textContent = 'Copied';
+      copyBtn.setAttribute('aria-label', 'Copied');
+      window.clearTimeout(copyTimer);
+      copyTimer = window.setTimeout(function () {
+        copyBtn.classList.remove('is-copied');
+        if (copyLabel) copyLabel.textContent = 'Copy';
+        copyBtn.setAttribute('aria-label', 'Copy npx plugpass check');
+      }, 1600);
+    }
+    function fallbackCopy(text) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.readOnly = true;
+      ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0';
+      document.body.appendChild(ta);
+      var ok = false;
+      try {
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        ok = document.execCommand('copy') === true;
+      } catch (e) { ok = false; }
+      ta.remove();
+      return ok;
+    }
     copyBtn.addEventListener('click', function () {
       var text = cmdEl.textContent.trim();
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(function () {
-          copyBtn.textContent = 'Copied';
-          window.setTimeout(function () { copyBtn.textContent = 'Copy'; }, 1600);
-        }).catch(function () {});
+        navigator.clipboard.writeText(text).then(copied).catch(function () {
+          if (fallbackCopy(text)) copied();
+        });
+      } else if (fallbackCopy(text)) {
+        copied();
       }
+    });
+  }
+
+  // 5. Card sheen — the glow follows the pointer across each card.
+  //    Never under reduced motion (the class gate already kept
+  //    .motion off there, so this simply no-ops). The handler itself
+  //    ignores touch input: gating attachment on a (pointer: fine)
+  //    media query at parse time proved racy — some browsers have
+  //    not settled their pointer answer yet while the page loads,
+  //    and the listeners silently never attached (found in local
+  //    verification, Dec 21, 2026). The glow only becomes visible
+  //    under :hover anyway, which touch does not produce.
+  if (motionOK) {
+    document.querySelectorAll('.card').forEach(function (card) {
+      card.addEventListener('pointermove', function (e) {
+        if (e.pointerType && e.pointerType === 'touch') return;
+        var r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+        card.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+      });
     });
   }
 
